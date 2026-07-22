@@ -35,5 +35,15 @@
         </button>
       }
     </div>
+
+    <button
+      type="button"
+      (click)="submitCalculation()"
+      [disabled]="liveResult() === '...' || !expressionControl.value"
+      class="w-full mt-4 h-14 bg-green-500 hover:bg-green-600 disabled:bg-gray-200 disabled:cursor-not-allowed text-white rounded-xl text-xl font-bold shadow-lg shadow-green-200 transition-all active:scale-95 flex items-center justify-center gap-2"
+    >
+      <span>=</span>
+      <span class="text-sm uppercase tracking-widest">Calculate & Save</span>
+    </button>
   </div>
 </div>

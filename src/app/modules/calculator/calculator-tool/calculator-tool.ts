@@ -2,6 +2,7 @@ import { Component, OnInit, signal, inject } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { CalculationService } from '@core/services/calculation.service';
+import { HistoryService } from '@core/services/history.service';
 
 @Component({
   selector: 'app-calculator-tool',
@@ -11,6 +12,7 @@ import { CalculationService } from '@core/services/calculation.service';
 })
 export class CalculatorTool implements OnInit {
   private calcService = inject(CalculationService);
+  public historyService = inject(HistoryService);
 
   expressionControl = new FormControl('');
   liveResult = signal<string | number>('');
@@ -65,6 +67,19 @@ export class CalculatorTool implements OnInit {
       this.liveResult.set(result);
     } catch {
       this.liveResult.set('...');
+    }
+  }
+
+  submitCalculation() {
+    const expr = this.expressionControl.value;
+    if (!expr) return;
+
+    try {
+      const res = this.calcService.evaluate(expr);
+      this.historyService.addEntry(expr, res); // <--- Save to History
+      this.expressionControl.setValue(res.toString()); // Update input to result
+    } catch (e) {
+      // Handle error
     }
   }
 }

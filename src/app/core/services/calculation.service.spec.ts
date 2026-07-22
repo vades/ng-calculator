@@ -38,7 +38,7 @@ describe('CalculationService (Pure Logic)', () => {
   });
 
   it('should throw an error on division by zero', () => {
-    expect(() => service.evaluate('10 / 0')).toThrowError('Division by zero');
+    expect(() => service.evaluate('10 / 0')).toThrow('Division by zero');
   });
 
   it('should handle complex nested expressions', () => {

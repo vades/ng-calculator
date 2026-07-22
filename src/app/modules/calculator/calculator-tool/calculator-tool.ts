@@ -1,0 +1,70 @@
+import { Component, OnInit, signal, inject } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { CalculationService } from '@core/services/calculation.service';
+
+@Component({
+  selector: 'app-calculator-tool',
+  imports: [ReactiveFormsModule],
+  templateUrl: './calculator-tool.html',
+  styles: ``,
+})
+export class CalculatorTool implements OnInit {
+  private calcService = inject(CalculationService);
+
+  expressionControl = new FormControl('');
+  liveResult = signal<string | number>('');
+
+  buttons = [
+    '(',
+    ')',
+    'C',
+    '/',
+    '7',
+    '8',
+    '9',
+    '*',
+    '4',
+    '5',
+    '6',
+    '-',
+    '1',
+    '2',
+    '3',
+    '+',
+    '0',
+    '.',
+    '', // Empty strings can be used for spacing if needed
+  ];
+
+  ngOnInit() {
+    this.expressionControl.valueChanges
+      .pipe(debounceTime(300), distinctUntilChanged())
+      .subscribe((value) => {
+        this.calculatePreview(value || '');
+      });
+  }
+
+  onButtonClick(char: string) {
+    if (!char) return;
+    if (char === 'C') {
+      this.expressionControl.setValue('');
+      return;
+    }
+    const current = this.expressionControl.value || '';
+    this.expressionControl.setValue(current + char);
+  }
+
+  private calculatePreview(expression: string) {
+    if (!expression.trim()) {
+      this.liveResult.set('');
+      return;
+    }
+    try {
+      const result = this.calcService.evaluate(expression);
+      this.liveResult.set(result);
+    } catch {
+      this.liveResult.set('...');
+    }
+  }
+}

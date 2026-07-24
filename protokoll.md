@@ -1,4 +1,45 @@
-# Protokoll
+# Projekt-Protokoll: Gesicherte Single-Page-Application (Taschenrechner)
+
+## Einrichtung und Installation
+
+- **Entwicklungsumgebung:** Das Projekt wurde mit Angular (v19/v22-kompatibel) und modernsten Standards (Signals, Standalone Components) entwickelt.
+- **Voraussetzungen:** Installiertes Node.js (aktuelle LTS-Version) und Angular CLI.
+- **Installation:**
+  1. Archiv entpacken.
+  2. Im Projektverzeichnis `npm install` ausführen, um alle Abhängigkeiten (außer `node_modules`) zu reproduzieren.
+  3. Start der Anwendung mittels `ng serve`.
+  4. Die Anwendung ist unter `http://localhost:4200` erreichbar.
+- **Build & Packaging:** Für die Abgabe wurde der Befehl `ng build` genutzt; das versendete Zip-Archiv enthält den Quellcode ohne den `node_modules`-Ordner.
+
+### Lokales Deployment & Build-Test (Produktionsmodus)
+
+Um die Anwendung in einer produktionsnahen Umgebung zu testen, kann ein lokaler Webserver verwendet werden, ohne diesen global installieren zu müssen.
+
+1. **Anwendung bauen:**
+   Führen Sie im Stammverzeichnis den Build-Befehl aus:
+   ```bash
+   ng build
+   ```
+2. **Lokalen Server starten:**
+   Nutzen Sie `npx`, um einen leichtgewichtigen Node.js-Server direkt auszuführen. Ersetzen Sie `<project-name>` durch den tatsächlichen Ordnernamen im `dist`-Verzeichnis (meist `ng-calculator`):
+
+   ```bash
+   npx http-server ./dist/ng-calculator/browser -p 8080
+   ```
+
+   _(Hinweis: Bei aktuellen Angular-Versionen liegen die Dateien im Unterordner `/browser` innerhalb des Projektordners.)_
+
+3. **Anwendung aufrufen:**
+   Öffnen Sie den Browser unter: `http://localhost:8080`
+
+### Authentifizierung & Test-User
+
+- **Zugriffsschutz:** Die Anwendung ist durch einen `Route-Guard` geschützt. Der Zugriff auf den Rechner (`/calculator`) ist erst nach erfolgreichem Login möglich.
+- **Benutzerkonfiguration:** Die Test-User sind in der Datei `src/environments/environment.development.ts` hinterlegt.
+- **User-Differenzierung:**
+  - **Admin-User (`admin / 123`):** Besitzt die Rolle `admin`. Dieser Nutzer hat vollen Zugriff auf die Taschenrechner-Route und die Berechnungsfunktionen.
+  - **Standard-User (`user / 123`):** Besitzt die Rolle `user`. Dieser Nutzer kann sich zwar einloggen, wird jedoch beim Versuch, den Rechner zu öffnen, durch den `isAuthorizedGuard` abgewiesen (Logout-Redirect), da die erforderliche Berechtigung fehlt.
+- **Security-Workflow:** Bei unbefugtem Zugriff oder fehlender Authentifizierung erfolgt eine automatische Abmeldung und Bereinigung des `localStorage`.
 
 ## Implementierung der Berechnungslogik
 
@@ -11,7 +52,7 @@
 - **Unit-Testing:** Verifizierung der mathematischen Korrektheit durch automatisierte Tests (Jasmine/Karma) für einfache und komplexe Schachtelungen.
 - **Architektur-Check:** Sicherstellung der vollständigen Entkopplung von Angular-Abhängigkeiten zur Gewährleistung der Testbarkeit und Portabilität.
 
-### User Interface & Input Handling
+### Benutzeroberfläche und Eingabeverarbeitung
 
 - **Komponenten-Struktur:** Erstellung der `CalculatorTool` als eigenständige Standalone-Komponente.
 - **Formular-Management:** Einsatz von `ReactiveFormsModule` zur nahtlosen Synchronisation zwischen grafischer Button-Tastatur und manuellem Text-Eingabefeld.
@@ -21,7 +62,7 @@
 - **User Experience:** Visuelle Differenzierung der Bedienelemente (Operatoren, Ziffern, Clear-Funktion) durch kontextbezogene Farbgebung und Schatten-Effekte.
 - **Zustands-Synchronität:** Sicherstellung, dass alle Eingabewege denselben Zustand teilen und keine Diskrepanzen zwischen Anzeige und internem Modell entstehen.
 
-### History Management
+### Verlaufsverwaltung
 
 - **Zentraler Service:** Entwicklung des `HistoryService` zur Verwaltung des Berechnungsverlaufs, entkoppelt von der UI-Logik.
 - **Signal-basierter State:** Nutzung von `WritableSignals` zur reaktiven Bereitstellung der Historie innerhalb der gesamten Applikation.
@@ -31,9 +72,13 @@
 - **Interaktions-Workflow:** Integration einer "Calculate & Save"-Funktion, die valide Ergebnisse erst nach Bestätigung oder Abschluss in den permanenten Verlauf übernimmt.
 - **Verwaltungs-Features:** Bereitstellung einer Funktion zum vollständigen Leeren des Verlaufs, inklusive automatischer Aktualisierung der UI und des lokalen Speichers.
 
-## Security & Guard Logic
+## Sicherheit und Überwachungslogik
 
 - **Routenschutz-Optimierung:** Überarbeitung der Route-Guards zur automatisierten Bereinigung des Nutzer-Status bei unbefugtem Zugriff.
 - **State-Cleanup:** Integration der `logout()` Funktion innerhalb der Guards, um sicherzustellen, dass ungültige Sessions vollständig aus dem `localStorage` und den Signals entfernt werden.
 - **Automatisierte Weiterleitung:** Implementierung eines strikten Redirect-Workflows zur Login-Seite, falls die Authentifizierung oder die Rollenprüfung (`admin`) fehlschlägt.
 - **User-Feedback:** Integration von Benachrichtigungen bei Rollen-Konflikten vor der automatischen Abmeldung.
+
+## Abschluss-Status:
+
+Alle Anforderungen der Aufgabenstellung wurden erfüllt. Die Trennung von Fachlogik und Darstellung ist durch Unit-Tests bewiesen. Die Anwendung ist durch ein Rollenmodell (Admin/User) gesichert und persistent gegenüber Seiten-Reloads.

@@ -19,7 +19,7 @@ export class HistoryService {
     const newEntry: HistoryEntry = { expression, result, timestamp: Date.now() };
 
     // Add to start and limit to 20
-    const updatedHistory = [newEntry, ...this.historyState()].slice(0, 10);
+    const updatedHistory = [newEntry, ...this.historyState()].slice(0, 20);
 
     this.historyState.set(updatedHistory);
     this.saveToStorage(updatedHistory);

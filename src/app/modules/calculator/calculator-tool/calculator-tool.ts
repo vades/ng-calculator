@@ -64,7 +64,7 @@ export class CalculatorTool implements OnInit {
     }
     try {
       const result = this.calcService.evaluate(expression);
-      this.liveResult.set(result);
+      this.liveResult.set(Number.isNaN(result) ? '' : result);
     } catch {
       this.liveResult.set('...');
     }
